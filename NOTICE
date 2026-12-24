@@ -1,0 +1,9 @@
+Corvnox CLI
+Copyright (C) 2026 Corvnox Terminal contributors
+
+This repository is licensed under the GNU General Public License, version 3
+or (at your option) any later version. The full license text is in LICENSE.
+
+Unless a file states otherwise, every source file carries the SPDX identifier
+`GPL-3.0-or-later`. Documentation is CC BY-SA 4.0 unless a file states
+otherwise; code snippets inherit `GPL-3.0-or-later`.
