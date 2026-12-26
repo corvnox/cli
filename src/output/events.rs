@@ -2,7 +2,7 @@
 
 //! Safe human and JSON rendering of kernel events.
 
-use corvnox_kernel::{CoreEvent, ShellMarkKind};
+use corvnox_kernel::{CoreEvent, GraphicsEvent, ShellMarkKind};
 
 use crate::output::escape::{escape_bytes, quote, quote_bytes};
 use crate::output::json;
@@ -33,6 +33,10 @@ pub fn event_human(index: usize, event: &CoreEvent) -> String {
             exit_code.map_or_else(|| String::from("none"), |value| value.to_string())
         ),
         CoreEvent::Hyperlink { uri } => format!("hyperlink {}", quote(uri)),
+        CoreEvent::Graphics(event) => {
+            let (protocol, bytes, row, col) = graphics_parts(event);
+            format!("graphics protocol={protocol} bytes={bytes} row={row} col={col}")
+        }
     };
     format!("event {index} {body}")
 }
@@ -70,6 +74,26 @@ pub fn event_json(event: &CoreEvent) -> String {
         ),
         CoreEvent::Hyperlink { uri } => {
             format!("{{\"type\":\"hyperlink\",\"uri\":{}}}", json::string(uri))
+        }
+        CoreEvent::Graphics(event) => {
+            let (protocol, bytes, row, col) = graphics_parts(event);
+            format!(
+                "{{\"type\":\"graphics\",\"protocol\":\"{protocol}\",\"bytes\":{bytes},\"row\":{row},\"col\":{col}}}"
+            )
+        }
+    }
+}
+
+fn graphics_parts(event: &GraphicsEvent) -> (&'static str, usize, usize, usize) {
+    match event {
+        GraphicsEvent::Iterm2 { payload, cursor } => {
+            ("iterm2", payload.len(), cursor.row, cursor.col)
+        }
+        GraphicsEvent::Sixel {
+            payload, cursor, ..
+        } => ("sixel", payload.len(), cursor.row, cursor.col),
+        GraphicsEvent::Kitty { payload, cursor } => {
+            ("kitty", payload.len(), cursor.row, cursor.col)
         }
     }
 }
