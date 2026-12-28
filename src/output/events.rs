@@ -37,6 +37,7 @@ pub fn event_human(index: usize, event: &CoreEvent) -> String {
             let (protocol, bytes, row, col) = graphics_parts(event);
             format!("graphics protocol={protocol} bytes={bytes} row={row} col={col}")
         }
+        CoreEvent::Scroll { delta_rows } => format!("scroll delta_rows={delta_rows}"),
     };
     format!("event {index} {body}")
 }
@@ -80,6 +81,9 @@ pub fn event_json(event: &CoreEvent) -> String {
             format!(
                 "{{\"type\":\"graphics\",\"protocol\":\"{protocol}\",\"bytes\":{bytes},\"row\":{row},\"col\":{col}}}"
             )
+        }
+        CoreEvent::Scroll { delta_rows } => {
+            format!("{{\"type\":\"scroll\",\"delta_rows\":{delta_rows}}}")
         }
     }
 }
