@@ -95,6 +95,7 @@ fn graphics_parts(event: &GraphicsEvent) -> (&'static str, usize, usize, usize) 
         GraphicsEvent::Kitty { payload, cursor } => {
             ("kitty", payload.len(), cursor.row, cursor.col)
         }
+        GraphicsEvent::Clear => ("clear", 0, 0, 0),
     }
 }
 
