@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+use corvnox_cli::{CliError, Output, execute};
+
+pub(super) fn exec(args: &[&str], stdin: &[u8]) -> Result<Output, CliError> {
+    let owned: Vec<String> = args.iter().map(|arg| (*arg).to_owned()).collect();
+    execute(&owned, stdin)
+}
+
+pub(super) fn ok(args: &[&str], stdin: &[u8]) -> Output {
+    exec(args, stdin).expect("command should succeed")
+}
