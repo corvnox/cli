@@ -1,15 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use corvnox_cli::{CliError, Output, execute};
-
-fn exec(args: &[&str], stdin: &[u8]) -> Result<Output, CliError> {
-    let owned: Vec<String> = args.iter().map(|arg| (*arg).to_owned()).collect();
-    execute(&owned, stdin)
-}
-
-fn ok(args: &[&str], stdin: &[u8]) -> Output {
-    exec(args, stdin).expect("command should succeed")
-}
+use super::invocation::ok;
 
 #[test]
 fn events_and_replies_are_escaped_and_labelled() {
@@ -58,65 +49,6 @@ fn events_and_replies_are_escaped_and_labelled() {
     }
     assert!(!output.stdout.contains('\x1b'));
     assert!(!output.stdout.contains('\x07'));
-}
-
-#[test]
-fn json_events_and_replies_use_stable_fields() {
-    let input = b"\x1b]2;x\"y\\z\x07\x07\x1b[c";
-    let output = ok(
-        &[
-            "replay",
-            "--cols",
-            "4",
-            "--rows",
-            "1",
-            "--json",
-            "--events",
-            "--replies",
-        ],
-        input,
-    );
-    assert!(output.stdout.contains(
-        "\"events\":[{\"type\":\"title\",\"text\":\"x\\\"y\\\\z\"},{\"type\":\"bell\"}]"
-    ));
-    assert!(
-        output
-            .stdout
-            .contains("\"replies\":[{\"text\":\"\\\\x1b[?1;2c\",\"hex\":\"1b5b3f313b3263\"}]")
-    );
-    assert!(output.stdout.ends_with("}\n"));
-    assert!(!output.stdout.contains('\x1b'));
-    assert!(!output.stdout.contains('\x07'));
-}
-
-#[test]
-fn events_and_replies_are_capped_by_kernel_queues() {
-    let bells = vec![0x07_u8; 300];
-    let output = ok(
-        &["replay", "--cols", "2", "--rows", "1", "--events"],
-        &bells,
-    );
-    assert!(output.stdout.contains("events=256\n"));
-    assert_eq!(
-        output.stdout.matches("\nevent ").count(),
-        256,
-        "event line count"
-    );
-
-    let mut queries = Vec::new();
-    for _ in 0..100 {
-        queries.extend_from_slice(b"\x1b[c");
-    }
-    let output = ok(
-        &["replay", "--cols", "2", "--rows", "1", "--replies"],
-        &queries,
-    );
-    assert!(output.stdout.contains("replies=32\n"));
-    assert_eq!(
-        output.stdout.matches("\nreply ").count(),
-        32,
-        "reply line count"
-    );
 }
 
 #[test]
